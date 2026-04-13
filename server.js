@@ -89,7 +89,7 @@ if (!fs.existsSync(SUPPORT_BRIDGE_FILE)) fs.writeFileSync(SUPPORT_BRIDGE_FILE, '
 
 const VK_GROUP_TOKEN = process.env.VK_GROUP_TOKEN || '';
 const VK_CONFIRMATION_TOKEN = process.env.VK_CONFIRMATION_TOKEN || '';
-const VK_CALLBACK_SECRET = process.env.VK_CALLBACK_SECRET || 'aaQ13axAPQEcczQa';
+const VK_CALLBACK_SECRET = process.env.VK_CALLBACK_SECRET || '';
 const VK_SUPPORT_PEER_ID = Number(process.env.VK_SUPPORT_PEER_ID || 0);
 /** Если задано — на confirmation проверяем, что group_id совпадает с сообществом (из JSON ВК). */
 const VK_GROUP_ID = process.env.VK_GROUP_ID ? Number(process.env.VK_GROUP_ID) : 0;
@@ -309,13 +309,21 @@ app.post(['/api/vk/callback', '/api/vk/callback/health'], async (req, res) => {
             return res.send('ok');
         }
 
-        const replyMatch = text.match(/^\/reply\s+([A-Za-z0-9\-_]+)\s+([\s\S]{1,4000})$/i);
+        const replyMatch = text.match(/^\/reply(?:@\w+)?\s+([A-Za-z0-9\-_]+)\s+([\s\S]{1,4000})$/i);
+        const replyNoIdMatch = text.match(/^\/reply(?:@\w+)?\s+([\s\S]{1,4000})$/i);
         let sessionId = '';
         let answerText = '';
 
         if (replyMatch) {
             sessionId = replyMatch[1];
             answerText = replyMatch[2].trim();
+        } else if (replyNoIdMatch) {
+            answerText = replyNoIdMatch[1].trim();
+            if (peerId && bridge.lastSessionByPeer?.[String(peerId)]) {
+                sessionId = bridge.lastSessionByPeer[String(peerId)];
+            } else if (bridge.lastSessionId) {
+                sessionId = String(bridge.lastSessionId);
+            }
         } else {
             const repliedText = String(vkMessage.reply_message?.text || '');
             const repliedMatch = repliedText.match(/\[Чат\s+([A-Za-z0-9\-_]+)\]/i);
