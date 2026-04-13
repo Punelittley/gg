@@ -84,8 +84,10 @@ class SupportChat {
         `).join('');
     }
 
-    addMessage(role, text) {
-        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    addMessage(role, text, displayTime = null) {
+        const time =
+            displayTime ||
+            new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         this.messages.push({ role, text, time });
         
         const msgEl = document.createElement('div');
@@ -135,7 +137,13 @@ class SupportChat {
 
             list.forEach((m) => {
                 const role = m.from === 'support' ? 'support' : 'user';
-                this.addMessage(role, m.text);
+                const t = this.formatTime(m.time);
+                const dup = this.messages.some(
+                    (x) => x.role === role && x.text === m.text && x.time === t
+                );
+                if (!dup) {
+                    this.addMessage(role, m.text, t);
+                }
                 if (m.time) this.lastSyncIso = m.time;
             });
         } catch (_) {}
@@ -167,6 +175,7 @@ class SupportChat {
         if (!res.ok) {
             throw new Error('send failed');
         }
+        return res.json();
     }
 
     bindEvents() {
@@ -187,8 +196,14 @@ class SupportChat {
             const text = this.input.value.trim();
             if (text) {
                 try {
-                    await this.sendMessage(text);
-                    this.addMessage('user', text);
+                    const data = await this.sendMessage(text);
+                    const saved = data?.message;
+                    if (saved?.time) {
+                        this.lastSyncIso = saved.time;
+                        this.addMessage('user', text, this.formatTime(saved.time));
+                    } else {
+                        this.addMessage('user', text);
+                    }
                     this.input.value = '';
                 } catch (_) {
                     this.addMessage('support', 'Не удалось отправить сообщение. Попробуйте еще раз.');

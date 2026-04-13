@@ -59,17 +59,18 @@
 
             list.innerHTML = services.map(s => {
                 const cat = getServiceCat(s);
-                const svg = s.icon
-                    ? `<svg viewBox="0 0 24 24" width="90" height="90" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                        <path d="${s.icon}"/>
-                      </svg>`
-                    : '';
+                const imageById = {
+                    lab: '/media/analiz.jpg',
+                    log: '/media/postavka.jpg',
+                    drones: '/media/skan.webp'
+                };
+                const heroImage = imageById[s.id] || '/media/analiz.jpg';
 
                 return `
                     <article class="p-card reveal service-card">
                         <a href="service_info.html?id=${encodeURIComponent(s.id)}">
                             <div class="p-card-img service-hero">
-                                <div class="service-icon">${svg}</div>
+                                <img class="service-photo" src="${heroImage}" alt="${s.name}">
                                 <div class="p-card-badge">${cat}</div>
                             </div>
                             <div class="p-card-body">

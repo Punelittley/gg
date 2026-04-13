@@ -108,15 +108,13 @@
                 </div>
             `).join('');
 
-            const heroImg = s.img || 'https://images.unsplash.com/photo-1592982537447-6f2a6a0c3c1b?auto=format&fit=crop&w=1400';
+            const imageById = {
+                lab: '/media/analiz.jpg',
+                log: '/media/postavka.jpg',
+                drones: '/media/skan.webp'
+            };
+            const heroImg = imageById[s.id] || s.img || '/media/analiz.jpg';
             const statusText = s.status || 'Доступно';
-            const svg = s.icon ? `
-                <div class="si-icon-wrap" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="120" height="120" fill="none" stroke="currentColor" stroke-width="1.7">
-                        <path d="${s.icon}"/>
-                    </svg>
-                </div>
-            ` : '';
 
             document.getElementById('pi-content').innerHTML = `
                 <section class="pi-header reveal">
@@ -125,8 +123,7 @@
                         <h1>${s.name}</h1>
                     </div>
                     <div class="pi-hero-frame">
-                        <img src="${heroImg}" alt="">
-                        ${svg}
+                        <img src="${heroImg}" alt="${s.name}">
                         <div class="pi-floating-stats">
                             <div class="f-stat"><span>Направление</span><strong>${cat}</strong></div>
                             <div class="f-stat"><span>Статус</span><strong>${statusText}</strong></div>
